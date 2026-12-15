@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Knife Master HARD — 20 Stages & Fruit Rewards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0b0f17;
+            font-family: 'Outfit', sans-serif;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+
+        .arcade-font {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .btn-hard {
+            min-height: 52px;
+            transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), 0 10px 22px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-hard:active {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .hud-btn {
+            min-width: 48px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .creator-frame-pulse {
+            animation: pulseSlow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden text-white select-none">
+
+    <!-- 30-Second Creator Splash & Loading Entry Screen -->
+    <div id="entrySplashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-slate-950 via-[#161224] to-black overflow-y-auto">
+        <div class="w-full max-w-md bg-slate-900/95 border-2 border-amber-400/45 rounded-3xl p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.85)] text-center my-auto">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-black uppercase tracking-widest mb-3">
+                <span>⚔️</span>
+                <span>DOJO ENTRY • HARD 20</span>
+            </div>
+
+            <!-- Creator Photo Frame (Stays visible throughout all 30 seconds) -->
+            <div class="relative mx-auto w-36 h-48 sm:w-44 sm:h-56 rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-[0_0_28px_rgba(251,191,36,0.28)] bg-slate-950 creator-frame-pulse mb-2.5">
+                <img
+                    id="creatorRealPhoto"
+                    alt="abhishekx0001"
+                    class="hidden w-full h-full object-cover block"
+                />
+                <div id="creatorPhotoFallback" class="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-b from-slate-900 via-[#1b1630] to-slate-950">
+                    <div class="w-16 h-16 rounded-full bg-amber-400/15 border border-amber-400/45 flex items-center justify-center text-3xl mb-2">
+                        📷
+                    </div>
+                    <div class="arcade-font text-sm font-bold text-amber-300 leading-tight">abhishekx0001</div>
+                    <div class="text-[10px] text-slate-400 font-semibold mt-1 leading-snug">
+                        Tap below to load your real photo
+                    </div>
+                </div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent py-1.5 px-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200">Creator</span>
+                </div>
+            </div>
+
+            <!-- Real Photo Picker & Clear Controls -->
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <label for="creatorPhotoInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-xs font-extrabold transition active:scale-95">
+                    🖼️ Upload Your Real Photo
+                </label>
+                <button id="clearCreatorPhotoBtn" type="button" class="hidden cursor-pointer px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-300 text-xs font-bold transition active:scale-95">
+                    ✕ Reset
+                </button>
+                <input id="creatorPhotoInput" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <!-- Exact Required Credit Caption -->
+            <h2 class="arcade-font text-lg sm:text-xl font-bold text-amber-300 tracking-wide mb-3">
+                This game build by abhishekx0001
+            </h2>
+
+            <!-- 30-Second Loading Progress Bar & Countdown -->
+            <div id="loadingPhaseBox" class="w-full bg-black/50 border border-white/10 rounded-2xl p-3.5 mb-2">
+                <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+                    <span id="loadingStatusLabel" class="text-amber-200 tracking-wide">Loading Dojo Blades & 20 Stages...</span>
+                    <span id="loadingCountdownText" class="arcade-font text-sm text-amber-400">30s (0%)</span>
+                </div>
+                <div class="w-full h-3.5 rounded-full bg-slate-800 overflow-hidden border border-white/10 p-0.5">
+                    <div id="loadingProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-[width] duration-100 ease-linear"></div>
+                </div>
+            </div>
+
+            <!-- Start Button: Hidden until full 30 seconds finish -->
+            <div id="postLoadStartBox" class="hidden mt-3">
+                <button id="splashStartGameBtn" type="button" class="btn-hard w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 text-slate-950 arcade-font text-2xl sm:text-3xl font-bold tracking-wide cursor-pointer">
+                    ▶ START GAME
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full-Screen Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top Gameplay & Telemetry HUD -->
+    <div id="topHud" class="fixed top-0 left-0 w-full p-2.5 sm:p-4 flex justify-between items-start gap-2 z-20 pointer-events-none">
+        <!-- Left: Score, Coins, Multiplier & Stage Badge -->
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2.5 bg-slate-950/85 backdrop-blur-md border border-amber-400/35 px-3.5 py-2 rounded-2xl shadow-xl">
+                <div>
+                    <div id="scoreDisplay" class="arcade-font text-2xl sm:text-3xl font-bold text-amber-400 leading-none">0</div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mt-0.5">
+                        Best: <span id="bestScoreDisplay">0</span>
+                    </div>
+                </div>
+                <div class="h-7 w-px bg-white/15"></div>
+                <div>
+                    <div id="stageBadge" class="arcade-font text-base sm:text-xl font-bold text-rose-400 leading-none">STAGE 1/20</div>
+                    <div id="fruitLabelBadge" class="text-[11px] font-extrabold text-emerald-300 mt-0.5">🍎 Apple</div>
+                </div>
+            </div>
+
+            <!-- Coins & Active Score Multiplier Pill -->
+            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md border border-yellow-400/30 px-3 py-2 rounded-2xl shadow-xl">
+                <span class="text-lg sm:text-xl">🪙</span>
+                <span id="coinsDisplay" class="arcade-font text-lg sm:text-xl font-bold text-yellow-300 leading-none">0</span>
+                <span id="multBadge" class="hidden ml-1 px-2 py-0.5 rounded-lg bg-fuchsia-500/30 border border-fuchsia-400 text-fuchsia-200 text-[11px] font-black">
+                    1.0x
+                </span>
+            </div>
+        </div>
+
+        <!-- Right: Speed Readout + Rewards Log + Sound + Fullscreen -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="hidden md:flex flex-col items-end bg-slate-950/85 backdrop-blur-md border border-rose-500/30 px-3 py-1.5 rounded-2xl">
+                <span class="text-[10px] uppercase tracking-wider text-rose-300 font-bold">Spin Velocity</span>
+                <span id="speedReadout" class="arcade-font text-base font-bold text-white leading-tight">2.20 rad/s</span>
+            </div>
+
+            <button id="rewardsLogBtn" type="button" class="hud-btn pointer-events-auto bg-slate-950/85 hover:bg-slate-900 active:scale-95 backdrop-blur-md border border-amber-400/35 rounded-2xl px-3 gap-1.5 text-amber-300 font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer" aria-label="Rewards Log">
+                <span>🏆</span>
+                <span id="clearedCountBadge">0/20</span>
+            </button>
+
+            <button id="soundBtn" type="button" class="hud-btn pointer-events-auto bg-slate-950/85 hover:bg-slate-900 active:scale-95 backdrop-blur-md border border-white/20 rounded-2xl text-xl shadow-lg cursor-pointer" aria-label="Toggle Sound">
+                🔊
+            </button>
+
+            <button id="fullscreenBtn" type="button" class="hud-btn pointer-events-auto bg-slate-950/85 hover:bg-slate-900 active:scale-95 backdrop-blur-md border border-white/20 rounded-2xl text-xl shadow-lg cursor-pointer" aria-label="Toggle Fullscreen">
+                ⛶
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom 20-Stage Progress Bar -->
+    <div id="stageProgressBar" class="fixed bottom-1.5 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl bg-slate-950/75 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 pointer-events-none">
+        <div id="stageDotsContainer" class="grid grid-cols-20 gap-1 items-center"></div>
+    </div>
+
+    <!-- Start Menu Overlay -->
+    <div id="startOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-between p-4 sm:p-7 pointer-events-none">
+        <div class="mt-16 sm:mt-20 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-black uppercase tracking-widest mb-2">
+                🔥 HARD MODE • 20 ESCALATING STAGES
+            </div>
+            <h1 class="arcade-font text-4xl sm:text-6xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-orange-400 to-red-600 drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)]">
+                KNIFE MASTER HARD
+            </h1>
+            <p class="text-slate-300 text-xs sm:text-sm font-semibold mt-1.5 max-w-md mx-auto">
+                Every stage spins faster, starts with <span class="text-rose-400 font-bold">pre-stuck knives</span>, features a <span class="text-emerald-300 font-bold">unique fruit</span>, and awards <span class="text-amber-300 font-bold">stage rewards</span>!
+            </p>
+        </div>
+
+        <div class="w-full max-w-md flex flex-col gap-2.5 mb-8 sm:mb-10 pointer-events-auto">
+            <button id="playHardBtn" type="button" class="btn-hard w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 text-slate-950 arcade-font text-2xl sm:text-3xl font-bold tracking-wide cursor-pointer">
+                ⚔️ START HARD GAUNTLET
+            </button>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="openStageSelectBtn" type="button" class="btn-hard py-3 px-3 rounded-2xl bg-slate-900/95 hover:bg-slate-800 border border-amber-400/35 text-amber-300 font-extrabold text-xs sm:text-sm cursor-pointer">
+                    🎯 SELECT STAGE (1–20)
+                </button>
+                <button id="menuFullscreenBtn" type="button" class="btn-hard py-3 px-3 rounded-2xl bg-slate-900/95 hover:bg-slate-800 border border-white/20 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+                    ⛶ FULL SCREEN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stage Clear Reward Banner Modal -->
+    <div id="stageRewardModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="w-full max-w-md bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/50 rounded-3xl p-6 text-center shadow-2xl">
+            <div id="rewardStageIcon" class="text-5xl mb-1">🏆</div>
+            <div id="rewardStageSub" class="text-xs font-black uppercase tracking-widest text-emerald-400 mb-1">STAGE 1 CLEARED!</div>
+            <h2 id="rewardTitle" class="arcade-font text-3xl sm:text-4xl font-bold text-amber-300 mb-2">WINNER REWARD</h2>
+            <p id="rewardDesc" class="text-slate-300 text-sm mb-4">You earned +35 Coins and +0.1x Score Boost!</p>
+
+            <div class="bg-amber-500/10 border border-amber-400/35 rounded-2xl p-3.5 mb-5 flex items-center justify-center gap-3">
+                <span id="rewardBadgeEmoji" class="text-3xl">🪙</span>
+                <div class="text-left">
+                    <div id="rewardItemName" class="arcade-font text-lg font-bold text-white leading-tight">+35 Coins</div>
+                    <div id="rewardItemDetail" class="text-xs text-amber-200/80 font-semibold">Added to your Hard Gauntlet stash</div>
+                </div>
+            </div>
+
+            <button id="nextStageBtn" type="button" class="btn-hard w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 arcade-font text-xl sm:text-2xl font-bold cursor-pointer">
+                ▶ NEXT STAGE
+            </button>
+        </div>
+    </div>
+
+    <!-- Stage Selector (Stages 1 to 20) & Rewards Log Modal -->
+    <div id="stageDrawerModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md">
+        <div class="w-full max-w-2xl bg-slate-900 border-2 border-amber-500/40 rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="arcade-font text-2xl sm:text-3xl font-bold text-amber-400">20 STAGES & REWARDS</h2>
+                    <p class="text-xs text-slate-400 font-semibold">Tap an unlocked stage to launch • Beat stages to claim winner rewards</p>
+                </div>
+                <button id="closeStageDrawerBtn" type="button" class="hud-btn bg-slate-800 hover:bg-slate-700 rounded-2xl text-lg font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div id="stagesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 overflow-y-auto pr-1 flex-1 mb-4">
+                <!-- Populated dynamically -->
+            </div>
+
+            <button id="closeStageDrawerBottomBtn" type="button" class="btn-hard w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-base cursor-pointer">
+                ✔ CLOSE
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Over / 20-Stage Grand Champion Modal -->
+    <div id="endModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="w-full max-w-md bg-slate-900/95 border-2 border-rose-500/50 rounded-3xl p-6 text-center shadow-2xl">
+            <div id="endIcon" class="text-5xl mb-1">💀</div>
+            <h2 id="endTitle" class="arcade-font text-3xl sm:text-5xl font-bold text-rose-400 mb-1">BLADE HIT!</h2>
+            <p id="endReason" class="text-slate-300 text-sm mb-4">You struck an embedded knife on the spinning log.</p>
+
+            <div id="endNewRecord" class="hidden mb-3 py-1 px-3 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-xs font-black uppercase tracking-widest animate-pulse">
+                🏆 NEW HIGH SCORE!
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 bg-black/45 border border-white/10 rounded-2xl p-3.5 mb-5">
+                <div class="bg-white/5 rounded-xl p-2">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Score</div>
+                    <div id="endScore" class="arcade-font text-2xl sm:text-3xl font-bold text-white mt-0.5">0</div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-2">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Stage</div>
+                    <div id="endStage" class="arcade-font text-2xl sm:text-3xl font-bold text-amber-400 mt-0.5">1/20</div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-2">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Best</div>
+                    <div id="endBest" class="arcade-font text-2xl sm:text-3xl font-bold text-emerald-400 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="retryStageBtn" type="button" class="btn-hard w-full py-3.5 px-5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 arcade-font text-xl sm:text-2xl font-bold cursor-pointer">
+                    🔄 RETRY STAGE
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="restartFromStage1Btn" type="button" class="btn-hard py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-rose-400/35 text-rose-300 font-bold text-xs sm:text-sm cursor-pointer">
+                        🔥 FROM STAGE 1
+                    </button>
+                    <button id="endMenuBtn" type="button" class="btn-hard py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-white font-bold text-xs sm:text-sm cursor-pointer">
+                        🏠 MENU
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * KNIFE MASTER HARD (20 STAGES)
+         * Complete standalone single-file arcade game for Android tablets & touchscreens.
+         */
+
+        // ==========================================
+        // 1. SYNTHESIZED WEB AUDIO SOUND ENGINE
+        // ==========================================
+        class HardSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            unlock() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playThrow() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(620, now);
+                osc.frequency.exponentialRampToValueAtTime(160, now + 0.085);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.095);
+            }
+
+            playWoodStick() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(185, now);
+                osc.frequency.exponentialRampToValueAtTime(55, now + 0.1);
+                gain.gain.setValueAtTime(0.32, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            }
+
+            playFruitHit() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const notes = [784, 1046.5, 1318.5];
+                notes.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.03);
+                    gain.gain.setValueAtTime(0.16, now + idx * 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.15);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.03);
+                    osc.stop(now + idx * 0.03 + 0.16);
+                });
+            }
+
+            playStageReward() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const fanfare = [523.25, 659.25, 783.99, 1046.5, 1567.98];
+                fanfare.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.07);
+                    gain.gain.setValueAtTime(0.18, now + i * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.07);
+                    osc.stop(now + i * 0.07 + 0.3);
+                });
+            }
+
+            playMetalCrash() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                [1240, 1890, 2740, 3620].forEach((freq) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.88, now + 0.42);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                });
+            }
+        }
+
+        const sound = new HardSoundEngine();
+
+        // ==========================================
+        // 2. 20 DISTINCT STAGES, UNIQUE FRUITS & REWARDS
+        // ==========================================
+        const STAGE_CONFIGS = [
+            { stage: 1,  fruitId: 'apple',       fruitName: 'Apple',       emoji: '🍎', knives: 6,  preKnives: 4, baseSpeed: 2.25, reward: { type: 'coins', coins: 25, multBoost: 0.05, title: 'Apprentice Coin Pouch', badge: '🪙', desc: '+25 Coins & +0.05x Score Boost!' } },
+            { stage: 2,  fruitId: 'grapes',      fruitName: 'Grapes',      emoji: '🍇', knives: 7,  preKnives: 4, baseSpeed: 2.45, reward: { type: 'coins', coins: 35, multBoost: 0.05, title: 'Vineyard Grape Bounty', badge: '🍇', desc: '+35 Coins & +0.05x Score Boost!' } },
+            { stage: 3,  fruitId: 'strawberry',  fruitName: 'Strawberry',  emoji: '🍓', knives: 7,  preKnives: 5, baseSpeed: 2.65, reward: { type: 'mult',  coins: 30, multBoost: 0.15, title: 'Crimson Multiplier', badge: '⚡', desc: '+30 Coins & +0.15x Score Boost!' } },
+            { stage: 4,  fruitId: 'pineapple',   fruitName: 'Pineapple',   emoji: '🍍', knives: 8,  preKnives: 5, baseSpeed: 2.85, reward: { type: 'coins', coins: 45, multBoost: 0.05, title: 'Tropical Gold Stash', badge: '🪙', desc: '+45 Coins & +0.05x Score Boost!' } },
+            { stage: 5,  fruitId: 'watermelon',  fruitName: 'Watermelon',  emoji: '🍉', knives: 8,  preKnives: 5, baseSpeed: 3.05, reward: { type: 'badge', coins: 60, multBoost: 0.20, title: 'Melon Crusher Seal', badge: '🏅', desc: '+60 Coins, +0.20x Boost & Melon Seal!' } },
+            { stage: 6,  fruitId: 'mango',       fruitName: 'Mango',       emoji: '🥭', knives: 9,  preKnives: 5, baseSpeed: 3.22, reward: { type: 'coins', coins: 55, multBoost: 0.05, title: 'Golden Orchard Chest', badge: '🪙', desc: '+55 Coins & +0.05x Score Boost!' } },
+            { stage: 7,  fruitId: 'kiwi',        fruitName: 'Kiwi',        emoji: '🥝', knives: 9,  preKnives: 6, baseSpeed: 3.40, reward: { type: 'mult',  coins: 50, multBoost: 0.15, title: 'Emerald Edge Boost', badge: '⚡', desc: '+50 Coins & +0.15x Score Boost!' } },
+            { stage: 8,  fruitId: 'orange',      fruitName: 'Orange',      emoji: '🍊', knives: 9,  preKnives: 6, baseSpeed: 3.58, reward: { type: 'coins', coins: 65, multBoost: 0.05, title: 'Citrus Strike Purse', badge: '🪙', desc: '+65 Coins & +0.05x Score Boost!' } },
+            { stage: 9,  fruitId: 'cherry',      fruitName: 'Cherry',      emoji: '🍒', knives: 10, preKnives: 6, baseSpeed: 3.76, reward: { type: 'coins', coins: 70, multBoost: 0.10, title: 'Twin Cherry Cache', badge: '🍒', desc: '+70 Coins & +0.10x Score Boost!' } },
+            { stage: 10, fruitId: 'peach',       fruitName: 'Peach',       emoji: '🍑', knives: 10, preKnives: 6, baseSpeed: 3.94, reward: { type: 'badge', coins: 90, multBoost: 0.25, title: 'Midway Master Crest', badge: '🎖️', desc: '+90 Coins, +0.25x Boost & Master Crest!' } },
+            { stage: 11, fruitId: 'pomegranate', fruitName: 'Pomegranate', emoji: '🍎', knives: 10, preKnives: 7, baseSpeed: 4.12, reward: { type: 'coins', coins: 85, multBoost: 0.05, title: 'Ruby Seed Vault', badge: '🪙', desc: '+85 Coins & +0.05x Score Boost!' } },
+            { stage: 12, fruitId: 'guava',       fruitName: 'Guava',       emoji: '🍏', knives: 11, preKnives: 7, baseSpeed: 4.30, reward: { type: 'mult',  coins: 80, multBoost: 0.15, title: 'Jade Precision Surge', badge: '⚡', desc: '+80 Coins & +0.15x Score Boost!' } },
+            { stage: 13, fruitId: 'dragonfruit', fruitName: 'Dragonfruit', emoji: '🐉', knives: 11, preKnives: 7, baseSpeed: 4.48, reward: { type: 'coins', coins: 100, multBoost: 0.10, title: 'Dragon Scale Hoard', badge: '🐉', desc: '+100 Coins & +0.10x Score Boost!' } },
+            { stage: 14, fruitId: 'blueberry',   fruitName: 'Blueberry',   emoji: '🫐', knives: 11, preKnives: 7, baseSpeed: 4.66, reward: { type: 'coins', coins: 105, multBoost: 0.10, title: 'Indigo Blade Coffers', badge: '🪙', desc: '+105 Coins & +0.10x Score Boost!' } },
+            { stage: 15, fruitId: 'lemon',       fruitName: 'Lemon',       emoji: '🍋', knives: 12, preKnives: 8, baseSpeed: 4.84, reward: { type: 'badge', coins: 130, multBoost: 0.25, title: 'Solar Volt Medal', badge: '🏅', desc: '+130 Coins, +0.25x Boost & Solar Medal!' } },
+            { stage: 16, fruitId: 'papaya',      fruitName: 'Papaya',      emoji: '🧡', knives: 12, preKnives: 8, baseSpeed: 5.02, reward: { type: 'coins', coins: 120, multBoost: 0.10, title: 'Amber Sanctum Prize', badge: '🪙', desc: '+120 Coins & +0.10x Score Boost!' } },
+            { stage: 17, fruitId: 'lychee',      fruitName: 'Lychee',      emoji: '🔴', knives: 12, preKnives: 8, baseSpeed: 5.20, reward: { type: 'mult',  coins: 125, multBoost: 0.20, title: 'Pearl Reflex Amplifier', badge: '⚡', desc: '+125 Coins & +0.20x Score Boost!' } },
+            { stage: 18, fruitId: 'plum',        fruitName: 'Plum',        emoji: '🟣', knives: 13, preKnives: 8, baseSpeed: 5.38, reward: { type: 'coins', coins: 140, multBoost: 0.10, title: 'Royal Violet Treasury', badge: '🪙', desc: '+140 Coins & +0.10x Score Boost!' } },
+            { stage: 19, fruitId: 'coconut',     fruitName: 'Coconut',     emoji: '🥥', knives: 13, preKnives: 9, baseSpeed: 5.56, reward: { type: 'coins', coins: 160, multBoost: 0.15, title: 'Iron Shell Tribute', badge: '🥥', desc: '+160 Coins & +0.15x Score Boost!' } },
+            { stage: 20, fruitId: 'starfruit',   fruitName: 'Golden Starfruit', emoji: '🌟', knives: 14, preKnives: 9, baseSpeed: 5.85, reward: { type: 'grand', coins: 300, multBoost: 0.50, title: 'GRAND DOJO CHAMPION', badge: '👑', desc: '+300 Coins, +0.50x Boost & Grand Crown!' } }
+        ];
+
+        // ==========================================
+        // 3. CANVAS & RESPONSIVE SCALING
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let scaleFactor = 1;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            scaleFactor = Math.min(1.25, Math.max(0.75, Math.min(width, height) / 760));
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // ==========================================
+        // 4. GAME STATE & PERSISTENT PROGRESS
+        // ==========================================
+        const STATE = {
+            SPLASH: 'SPLASH',
+            MENU: 'MENU',
+            PLAYING: 'PLAYING',
+            STAGE_REWARD: 'STAGE_REWARD',
+            GAMEOVER: 'GAMEOVER',
+            CHAMPION: 'CHAMPION'
+        };
+
+        let gameState = STATE.SPLASH;
+        let currentStageNum = 1;
+        let score = 0;
+        let bestScore = parseInt(localStorage.getItem('kmHard20_best') || '0', 10);
+        let coins = parseInt(localStorage.getItem('kmHard20_coins') || '0', 10);
+        let scoreMultiplier = parseFloat(localStorage.getItem('kmHard20_mult') || '1.0');
+        let highestUnlockedStage = parseInt(localStorage.getItem('kmHard20_unlocked') || '1', 10);
+        let claimedStages = JSON.parse(localStorage.getItem('kmHard20_claimed') || '[]');
+
+        function saveState() {
+            localStorage.setItem('kmHard20_best', bestScore.toString());
+            localStorage.setItem('kmHard20_coins', coins.toString());
+            localStorage.setItem('kmHard20_mult', scoreMultiplier.toFixed(2));
+            localStorage.setItem('kmHard20_unlocked', highestUnlockedStage.toString());
+            localStorage.setItem('kmHard20_claimed', JSON.stringify(claimedStages));
+        }
+
+        // ==========================================
+        // 5. LOG, KNIVES, FRUITS & PARTICLES
+        // ==========================================
+        const log = {
+            angle: 0,
+            angularVel: 2.25,
+            targetVel: 2.25,
+            dir: 1,
+            patternTimer: 0,
+            patternStep: 0,
+            recoil: 0,
+            flash: 0,
+            visible: true
+        };
+
+        let stuckKnives = [];      // { angle: number, prePlaced: boolean }
+        let stageFruits = [];      // { angle: number, fruitId: string, sliced: boolean, offsetR?: number, offsetA?: number, r?: number }
+        let flyingKnife = null;    // { y: number, vy: number }
+        let crashedKnife = null;   // { x, y, vx, vy, rot, vRot }
+        let knivesLeft = 6;
+        let knivesTotal = 6;
+
+        let shatterChunks = [];
+        let particles = [];
+        let floatingPopups = [];
+        let shakeTime = 0;
+        let shakeMag = 0;
+
+        function getLogCenter() {
+            return { x: width * 0.5, y: height * 0.32 + log.recoil };
+        }
+
+        function getLogRadius() {
+            return 84 * scaleFactor;
+        }
+
+        function getKnifeMetrics() {
+            return {
+                length: 102 * scaleFactor,
+                width: 16 * scaleFactor,
+                embed: 24 * scaleFactor
+            };
+        }
+
+        function getLauncherY() {
+            return height - Math.max(96, height * 0.145);
+        }
+
+        function normAngle(a) {
+            const twoPi = Math.PI * 2;
+            return ((a % twoPi) + twoPi) % twoPi;
+        }
+
+        function angleDiff(a, b) {
+            let d = normAngle(a - b);
+            if (d > Math.PI) d -= Math.PI * 2;
+            return Math.abs(d);
+        }
+
+        // ==========================================
+        // 6. STAGE INITIALIZATION & PROGRESSIVE SPEED AI
+        // ==========================================
+        function getStageCfg(num) {
+            return STAGE_CONFIGS[Math.max(0, Math.min(STAGE_CONFIGS.length - 1, num - 1))];
+        }
+
+        function buildStageFruits(cfg) {
+            stageFruits = [];
+            const rimDist = getLogRadius() + 15 * scaleFactor;
+
+            if (cfg.fruitId === 'grapes') {
+                // Stage 2 Requirement: ONLY Grapes on the rotating circle (a tight cluster of grapes)
+                let baseAngle = normAngle(Math.random() * Math.PI * 2);
+                // Keep clear of pre-embedded knives
+                for (let tries = 0; tries < 20; tries++) {
+                    if (stuckKnives.every(k => angleDiff(k.angle, baseAngle) > 0.42)) break;
+                    baseAngle = normAngle(baseAngle + 0.55);
+                }
+                const clusterOffsets = [
+                    { dA: -0.07, dR: -10 * scaleFactor, r: 8 * scaleFactor },
+                    { dA:  0.07, dR: -10 * scaleFactor, r: 8 * scaleFactor },
+                    { dA: -0.11, dR:   2 * scaleFactor, r: 8 * scaleFactor },
+                    { dA:  0.0,  dR:   2 * scaleFactor, r: 8.5 * scaleFactor },
+                    { dA:  0.11, dR:   2 * scaleFactor, r: 8 * scaleFactor },
+                    { dA: -0.06, dR:  14 * scaleFactor, r: 7.5 * scaleFactor },
+                    { dA:  0.06, dR:  14 * scaleFactor, r: 7.5 * scaleFactor },
+                    { dA:  0.0,  dR:  25 * scaleFactor, r: 7 * scaleFactor }
+                ];
+                clusterOffsets.forEach((off) => {
+                    stageFruits.push({
+                        angle: normAngle(baseAngle + off.dA),
+                        fruitId: 'grapes',
+                        sliced: false,
+                        dist: rimDist + off.dR,
+                        r: off.r,
+                        isGrapeCluster: true
+                    });
+                });
+                return;
+            }
+
+            // Every other stage gets its own distinct single fruit type on the rotating circle
+            const count = cfg.stage >= 15 ? 2 : 1;
+            for (let i = 0; i < count; i++) {
+                let candidate = normAngle(i * Math.PI + Math.random() * 0.9);
+                for (let tries = 0; tries < 25; tries++) {
+                    const okKnives = stuckKnives.every(k => angleDiff(k.angle, candidate) > 0.36);
+                    const okFruits = stageFruits.every(f => angleDiff(f.angle, candidate) > 0.55);
+                    if (okKnives && okFruits) break;
+                    candidate = normAngle(candidate + 0.48);
+                }
+                stageFruits.push({
+                    angle: candidate,
+                    fruitId: cfg.fruitId,
+                    sliced: false,
+                    dist: rimDist,
+                    r: 15 * scaleFactor,
+                    isGrapeCluster: false
+                });
+            }
+        }
+
+        function initStage(stageNum) {
+            currentStageNum = Math.max(1, Math.min(20, stageNum));
+            const cfg = getStageCfg(currentStageNum);
+
+            log.angle = 0;
+            log.visible = true;
+            log.recoil = 0;
+            log.flash = 0;
+            log.patternTimer = 0;
+            log.patternStep = 0;
+            log.dir = currentStageNum % 2 === 0 ? -1 : 1;
+            log.angularVel = log.dir * cfg.baseSpeed;
+            log.targetVel = log.angularVel;
+
+            knivesTotal = cfg.knives;
+            knivesLeft = cfg.knives;
+            flyingKnife = null;
+            crashedKnife = null;
+
+            // Pre-embedded knives ALREADY on the rotating wooden circle on EVERY stage
+            stuckKnives = [];
+            const preCount = cfg.preKnives;
+            const stepArc = (Math.PI * 2) / preCount;
+            for (let i = 0; i < preCount; i++) {
+                let a = normAngle(i * stepArc + (Math.random() - 0.5) * 0.16);
+                // Avoid placing a pre-knife right at bottom impact (PI/2) at frame 0 so player can react
+                if (angleDiff(a, Math.PI / 2) < 0.32) {
+                    a = normAngle(a + 0.55);
+                }
+                stuckKnives.push({ angle: a, prePlaced: true });
+            }
+
+            buildStageFruits(cfg);
+            updateStageDots();
+            updateHud();
+        }
+
+        function updateHardRotation(dt) {
+            const cfg = getStageCfg(currentStageNum);
+            // Progressive baseline speed that strictly climbs from Stage 1 (2.25) to Stage 20 (5.85+)
+            const stageBase = cfg.baseSpeed;
+            log.patternTimer += dt;
+
+            // Tricky hard-mode rotation modulations on higher stages
+            const interval = Math.max(0.85, 2.2 - currentStageNum * 0.06);
+            if (log.patternTimer >= interval) {
+                log.patternTimer = 0;
+                log.patternStep = (log.patternStep + 1) % 4;
+
+                if (log.patternStep === 0) {
+                    // Steady high speed
+                    log.targetVel = log.dir * stageBase;
+                } else if (log.patternStep === 1) {
+                    // Reverse direction (from Stage 2 onward)
+                    if (currentStageNum >= 2) {
+                        log.dir *= -1;
+                        log.targetVel = log.dir * (stageBase * 1.05);
+                    }
+                } else if (log.patternStep === 2) {
+                    // Sudden speed surge
+                    log.targetVel = log.dir * (stageBase * 1.28);
+                } else if (log.patternStep === 3) {
+                    // Tricky slow-down feint before snap back
+                    log.targetVel = log.dir * Math.max(1.1, stageBase * 0.45);
+                }
+            }
+
+            // Smooth acceleration toward targetVel
+            const accel = 5.5 + currentStageNum * 0.25;
+            log.angularVel += (log.targetVel - log.angularVel) * Math.min(1, dt * accel);
+            log.angle = normAngle(log.angle + log.angularVel * dt);
+
+            // Spring recoil & hit flash decay
+            log.recoil *= Math.pow(0.001, dt);
+            if (Math.abs(log.recoil) < 0.1) log.recoil = 0;
+            if (log.flash > 0) log.flash = Math.max(0, log.flash - dt * 6);
+        }
+
+        // ==========================================
+        // 7. THROWING, HARD COLLISION & STAGE REWARDS
+        // ==========================================
+        function throwKnife() {
+            if (gameState !== STATE.PLAYING) return;
+            if (flyingKnife !== null || knivesLeft <= 0) return;
+
+            sound.playThrow();
+            knivesLeft--;
+            flyingKnife = {
+                y: getLauncherY(),
+                vy: -Math.max(1800, height * 2.75)
+            };
+        }
+
+        function checkImpact() {
+            if (!flyingKnife) return;
+
+            const center = getLogCenter();
+            const logR = getLogRadius();
+            const km = getKnifeMetrics();
+            const tipY = flyingKnife.y - km.length * 0.5;
+            const impactY = center.y + logR - km.embed;
+
+            if (tipY <= impactY) {
+                const localImpact = normAngle(Math.PI / 2 - log.angle);
+
+                // Check Fruit slice on the rotating rim
+                const cfg = getStageCfg(currentStageNum);
+                for (const fr of stageFruits) {
+                    if (!fr.sliced && angleDiff(fr.angle, localImpact) < 0.26) {
+                        fr.sliced = true;
+                        const fruitBonus = Math.round(3 * scoreMultiplier);
+                        addPoints(fruitBonus);
+                        sound.playFruitHit();
+
+                        const worldA = fr.angle + log.angle;
+                        const fx = center.x + Math.cos(worldA) * fr.dist;
+                        const fy = center.y + Math.sin(worldA) * fr.dist;
+                        spawnBurst(fx, fy, getFruitColors(fr.fruitId).primary, 14, 1.1);
+                        floatingPopups.push({
+                            x: fx,
+                            y: fy - 18,
+                            text: `${cfg.emoji} +${fruitBonus}`,
+                            color: '#6ee7b7'
+                        });
+                    }
+                }
+
+                // Hard-mode knife collision check (tighter angular tolerance)
+                const hitExisting = stuckKnives.some(k => angleDiff(k.angle, localImpact) < 0.185);
+                if (hitExisting) {
+                    sound.playMetalCrash();
+                    shakeTime = 0.4;
+                    shakeMag = 20;
+
+                    const sparkY = center.y + logR + 14 * scaleFactor;
+                    spawnBurst(center.x, sparkY, '#fef08a', 28, 1.45);
+                    spawnBurst(center.x, sparkY, '#ef4444', 18, 1.2);
+
+                    crashedKnife = {
+                        x: center.x,
+                        y: sparkY + km.length * 0.35,
+                        vx: (Math.random() < 0.5 ? -1 : 1) * 280,
+                        vy: 420,
+                        rot: 0,
+                        vRot: (Math.random() < 0.5 ? -1 : 1) * 16
+                    };
+                    flyingKnife = null;
+
+                    setTimeout(() => {
+                        if (gameState === STATE.PLAYING) {
+                            openEndScreen(false);
+                        }
+                    }, 460);
+                    return;
+                }
+
+                // Successfully stuck into the wooden log
+                stuckKnives.push({ angle: localImpact, prePlaced: false });
+                flyingKnife = null;
+                sound.playWoodStick();
+
+                addPoints(Math.max(1, Math.round(1 * scoreMultiplier)));
+                log.recoil = -13 * scaleFactor;
+                log.flash = 1.0;
+
+                const chipColor = cfg.fruitId === 'grapes' ? '#a855f7' : '#fbbf24';
+                spawnBurst(center.x, center.y + logR, chipColor, 10, 0.9);
+                spawnBurst(center.x, center.y + logR, '#78350f', 7, 0.8);
+
+                // Stage cleared when all knives for this stage are stuck
+                if (knivesLeft <= 0) {
+                    completeCurrentStage();
+                }
+            }
+        }
+
+        function addPoints(pts) {
+            score += pts;
+            if (score > bestScore) {
+                bestScore = score;
+            }
+            saveState();
+            updateHud();
+        }
+
+        function completeCurrentStage() {
+            const cfg = getStageCfg(currentStageNum);
+            const isFirstClear = !claimedStages.includes(currentStageNum);
+
+            // Shatter log visuals
+            const center = getLogCenter();
+            const logR = getLogRadius();
+            log.visible = false;
+            shakeTime = 0.45;
+            shakeMag = 22;
+            spawnBurst(center.x, center.y, '#f59e0b', 28, 1.5);
+            spawnBurst(center.x, center.y, getFruitColors(cfg.fruitId).primary, 20, 1.3);
+
+            // Grant stage winner reward
+            const rewardCoins = isFirstClear ? cfg.reward.coins : Math.round(cfg.reward.coins * 0.4);
+            const rewardMult = isFirstClear ? cfg.reward.multBoost : 0.02;
+            coins += rewardCoins;
+            scoreMultiplier = Math.min(5.0, +(scoreMultiplier + rewardMult).toFixed(2));
+            addPoints(Math.round(currentStageNum * 5 * scoreMultiplier));
+
+            if (isFirstClear) {
+                claimedStages.push(currentStageNum);
+            }
+            if (currentStageNum < 20 && highestUnlockedStage < currentStageNum + 1) {
+                highestUnlockedStage = currentStageNum + 1;
+            }
+            saveState();
+            updateStageDots();
+            updateHud();
+            sound.playStageReward();
+
+            setTimeout(() => {
+                if (currentStageNum === 20) {
+                    gameState = STATE.CHAMPION;
+                    openEndScreen(true);
+                } else {
+                    gameState = STATE.STAGE_REWARD;
+                    showRewardModal(cfg, rewardCoins, rewardMult, isFirstClear);
+                }
+            }, 420);
+        }
+
+        function showRewardModal(cfg, earnedCoins, earnedMult, isFirstClear) {
+            document.getElementById('rewardStageIcon').textContent = cfg.emoji;
+            document.getElementById('rewardStageSub').textContent = `STAGE ${cfg.stage} OF 20 CLEARED!`;
+            document.getElementById('rewardTitle').textContent = cfg.reward.title;
+            document.getElementById('rewardBadgeEmoji').textContent = cfg.reward.badge;
+            document.getElementById('rewardItemName').textContent = `+${earnedCoins} Coins  •  +${earnedMult.toFixed(2)}x Boost`;
+            document.getElementById('rewardItemDetail').textContent = isFirstClear
+                ? cfg.reward.desc
+                : `Repeat Stage Bonus (+${earnedCoins} Coins, Total Multiplier ${scoreMultiplier.toFixed(2)}x)`;
+            document.getElementById('rewardDesc').textContent = `Conquered ${cfg.fruitName} stage at ${cfg.baseSpeed.toFixed(2)} rad/s base speed!`;
+
+            const nextBtn = document.getElementById('nextStageBtn');
+            nextBtn.textContent = `▶ STAGE ${cfg.stage + 1} (${getStageCfg(cfg.stage + 1).emoji} ${getStageCfg(cfg.stage + 1).fruitName})`;
+
+            document.getElementById('stageRewardModal').classList.remove('hidden');
+        }
+
+        function openEndScreen(isChampion) {
+            const modal = document.getElementById('endModal');
+            document.getElementById('endScore').textContent = score;
+            document.getElementById('endStage').textContent = `${currentStageNum}/20`;
+            document.getElementById('endBest').textContent = bestScore;
+
+            const recordEl = document.getElementById('endNewRecord');
+            if (score > 0 && score >= bestScore) recordEl.classList.remove('hidden');
+            else recordEl.classList.add('hidden');
+
+            if (isChampion) {
+                document.getElementById('endIcon').textContent = '👑';
+                document.getElementById('endTitle').textContent = '20/20 CHAMPION!';
+                document.getElementById('endTitle').className = 'arcade-font text-3xl sm:text-5xl font-bold text-amber-300 mb-1';
+                document.getElementById('endReason').textContent = 'You conquered all 20 Hard Stages and claimed the Grand Dojo Crown!';
+                document.getElementById('retryStageBtn').textContent = '👑 PLAY STAGE 20 AGAIN';
+            } else {
+                gameState = STATE.GAMEOVER;
+                document.getElementById('endIcon').textContent = '⚔️';
+                document.getElementById('endTitle').textContent = 'BLADE CLASH!';
+                document.getElementById('endTitle').className = 'arcade-font text-3xl sm:text-5xl font-bold text-rose-400 mb-1';
+                document.getElementById('endReason').textContent = `Hit an embedded blade on Stage ${currentStageNum} (${getStageCfg(currentStageNum).fruitName}).`;
+                document.getElementById('retryStageBtn').textContent = `🔄 RETRY STAGE ${currentStageNum}`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function spawnBurst(x, y, color, count, speedScale = 1) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = (100 + Math.random() * 280) * speedScale;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 60,
+                    size: (3.5 + Math.random() * 5) * scaleFactor,
+                    color,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 14,
+                    life: 1
+                });
+            }
+        }
+
+        // ==========================================
+        // 8. CANVAS RENDERING (WOOD LOG, FRUITS, KNIVES)
+        // ==========================================
+        function getFruitColors(fruitId) {
+            const palette = {
+                apple:       { primary: '#ef4444', secondary: '#991b1b', leaf: '#22c55e' },
+                grapes:      { primary: '#9333ea', secondary: '#581c87', leaf: '#22c55e' },
+                strawberry:  { primary: '#f43f5e', secondary: '#be123c', leaf: '#16a34a' },
+                pineapple:   { primary: '#eab308', secondary: '#a16207', leaf: '#15803d' },
+                watermelon:  { primary: '#16a34a', secondary: '#14532d', leaf: '#4ade80' },
+                mango:       { primary: '#f97316', secondary: '#c2410c', leaf: '#22c55e' },
+                kiwi:        { primary: '#84cc16', secondary: '#4d7c0f', leaf: '#3f6212' },
+                orange:      { primary: '#fb923c', secondary: '#ea580c', leaf: '#16a34a' },
+                cherry:      { primary: '#dc2626', secondary: '#7f1d1d', leaf: '#22c55e' },
+                peach:       { primary: '#fda4af', secondary: '#fb7185', leaf: '#22c55e' },
+                pomegranate: { primary: '#e11d48', secondary: '#881337', leaf: '#15803d' },
+                guava:       { primary: '#4ade80', secondary: '#15803d', leaf: '#86efac' },
+                dragonfruit: { primary: '#ec4899', secondary: '#9d174d', leaf: '#22c55e' },
+                blueberry:   { primary: '#3b82f6', secondary: '#1d4ed8', leaf: '#60a5fa' },
+                lemon:       { primary: '#facc15', secondary: '#ca8a04', leaf: '#22c55e' },
+                papaya:      { primary: '#f97316', secondary: '#9a3412', leaf: '#16a34a' },
+                lychee:      { primary: '#f43f5e', secondary: '#9f1239', leaf: '#22c55e' },
+                plum:        { primary: '#7e22ce', secondary: '#3b0764', leaf: '#a855f7' },
+                coconut:     { primary: '#78350f', secondary: '#451a03', leaf: '#15803d' },
+                starfruit:   { primary: '#fde047', secondary: '#eab308', leaf: '#22c55e' }
+            };
+            return palette[fruitId] || palette.apple;
+        }
+
+        function drawBlade(ctx, length, width, isPrePlaced = false) {
+            const halfL = length * 0.5;
+            const halfW = width * 0.5;
+            const guardY = length * 0.08;
+
+            // Blade left & right
+            ctx.beginPath();
+            ctx.moveTo(0, -halfL);
+            ctx.lineTo(-halfW * 0.72, -halfL * 0.52);
+            ctx.lineTo(-halfW * 0.72, guardY);
+            ctx.lineTo(0, guardY);
+            ctx.closePath();
+            ctx.fillStyle = isPrePlaced ? '#cbd5e1' : '#ffffff';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(0, -halfL);
+            ctx.lineTo(halfW * 0.72, -halfL * 0.52);
+            ctx.lineTo(halfW * 0.72, guardY);
+            ctx.lineTo(0, guardY);
+            ctx.closePath();
+            ctx.fillStyle = isPrePlaced ? '#64748b' : '#94a3b8';
+            ctx.fill();
+
+            // Guard
+            ctx.fillStyle = isPrePlaced ? '#ef4444' : '#f59e0b';
+            ctx.beginPath();
+            ctx.roundRect(-halfW * 1.25, guardY - 3 * scaleFactor, width * 1.25, 6.5 * scaleFactor, 3 * scaleFactor);
+            ctx.fill();
+
+            // Handle
+            const hTop = guardY + 3.5 * scaleFactor;
+            const hLen = halfL - hTop - 5 * scaleFactor;
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(-halfW * 0.55, hTop, width * 0.55, hLen, 3 * scaleFactor);
+            ctx.fill();
+
+            // Pommel
+            ctx.beginPath();
+            ctx.arc(0, halfL - 5 * scaleFactor, halfW * 0.6, 0, Math.PI * 2);
+            ctx.fillStyle = isPrePlaced ? '#f87171' : '#fbbf24';
+            ctx.fill();
+        }
+
+        function drawWoodCircle(ctx, center, radius) {
+            ctx.save();
+            ctx.translate(center.x, center.y);
+            ctx.rotate(log.angle);
+
+            // Outer dark bark
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#3b1504';
+            ctx.fill();
+
+            // Inner wood face
+            const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, radius * 0.88);
+            grad.addColorStop(0, '#fef08a');
+            grad.addColorStop(0.55, '#f59e0b');
+            grad.addColorStop(1, '#b45309');
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.88, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Growth rings
+            ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)';
+            ctx.lineWidth = 2 * scaleFactor;
+            for (const rFrac of [0.25, 0.48, 0.72]) {
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * rFrac, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            if (log.flash > 0) {
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${log.flash * 0.28})`;
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawAttachedKnivesAndFruits(ctx, center, radius) {
+            const km = getKnifeMetrics();
+
+            // Pre-embedded & thrown knives stuck on the rotating circle
+            for (const k of stuckKnives) {
+                const worldA = k.angle + log.angle;
+                const dist = radius + km.length * 0.5 - km.embed;
+
+                ctx.save();
+                ctx.translate(center.x + Math.cos(worldA) * dist, center.y + Math.sin(worldA) * dist);
+                ctx.rotate(worldA - Math.PI / 2);
+                drawBlade(ctx, km.length, km.width, k.prePlaced);
+                ctx.restore();
+            }
+
+            // Stage-specific target fruit(s) on the rotating circle
+            for (const fr of stageFruits) {
+                if (fr.sliced) continue;
+                const worldA = fr.angle + log.angle;
+                const fx = center.x + Math.cos(worldA) * fr.dist;
+                const fy = center.y + Math.sin(worldA) * fr.dist;
+                const colors = getFruitColors(fr.fruitId);
+
+                ctx.save();
+                ctx.translate(fx, fy);
+                ctx.rotate(worldA + Math.PI / 2);
+
+                if (fr.fruitId === 'starfruit') {
+                    ctx.beginPath();
+                    for (let i = 0; i < 10; i++) {
+                        const rad = i % 2 === 0 ? fr.r * 1.2 : fr.r * 0.55;
+                        const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = colors.primary;
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = colors.secondary;
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, fr.r, 0, Math.PI * 2);
+                    ctx.fillStyle = colors.primary;
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = colors.secondary;
+                    ctx.stroke();
+
+                    // Shine dot
+                    ctx.beginPath();
+                    ctx.arc(-fr.r * 0.3, -fr.r * 0.3, fr.r * 0.25, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                    ctx.fill();
+
+                    if (!fr.isGrapeCluster) {
+                        ctx.fillStyle = colors.leaf;
+                        ctx.beginPath();
+                        ctx.ellipse(3 * scaleFactor, -fr.r * 0.95, 6 * scaleFactor, 3 * scaleFactor, -0.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function renderScene() {
+            const bg = ctx.createRadialGradient(width * 0.5, height * 0.35, 25, width * 0.5, height * 0.5, Math.max(width, height) * 0.85);
+            bg.addColorStop(0, '#271a2e');
+            bg.addColorStop(0.55, '#131826');
+            bg.addColorStop(1, '#080b12');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, width, height);
+
+            const center = getLogCenter();
+            const radius = getLogRadius();
+            const km = getKnifeMetrics();
+
+            ctx.save();
+            if (shakeTime > 0) {
+                ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+            }
+
+            if (log.visible) {
+                drawAttachedKnivesAndFruits(ctx, center, radius);
+                drawWoodCircle(ctx, center, radius);
+            }
+
+            // Ready knife at bottom launcher
+            const launchY = getLauncherY();
+            if (gameState === STATE.PLAYING && !flyingKnife && knivesLeft > 0 && !crashedKnife) {
+                ctx.save();
+                ctx.translate(width * 0.5, launchY);
+                drawBlade(ctx, km.length, km.width, false);
+                ctx.restore();
+            }
+
+            // Flying knife
+            if (flyingKnife) {
+                ctx.save();
+                ctx.translate(width * 0.5, flyingKnife.y);
+                drawBlade(ctx, km.length, km.width, false);
+                ctx.restore();
+            }
+
+            // Deflected knife on crash
+            if (crashedKnife) {
+                ctx.save();
+                ctx.translate(crashedKnife.x, crashedKnife.y);
+                ctx.rotate(crashedKnife.rot);
+                drawBlade(ctx, km.length, km.width, false);
+                ctx.restore();
+            }
+
+            // Remaining knives rack on bottom-left
+            if (gameState === STATE.PLAYING || gameState === STATE.STAGE_REWARD) {
+                const rackX = Math.max(24, width * 0.045);
+                const rackBottom = height - Math.max(54, height * 0.08);
+                const gap = Math.min(24, (height * 0.36) / Math.max(1, knivesTotal));
+                for (let i = 0; i < knivesTotal; i++) {
+                    const active = i < knivesLeft;
+                    ctx.save();
+                    ctx.translate(rackX, rackBottom - i * gap);
+                    ctx.rotate(-Math.PI / 4);
+                    ctx.globalAlpha = active ? 1 : 0.2;
+                    ctx.fillStyle = active ? '#fbbf24' : '#64748b';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -14 * scaleFactor);
+                    ctx.lineTo(-4 * scaleFactor, 4 * scaleFactor);
+                    ctx.lineTo(4 * scaleFactor, 4 * scaleFactor);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillRect(-2 * scaleFactor, 4 * scaleFactor, 4 * scaleFactor, 8 * scaleFactor);
+                    ctx.restore();
+                }
+            }
+
+            // Particles
+            for (const p of particles) {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size * 0.75);
+                ctx.restore();
+            }
+
+            // Floating popups
+            for (const ft of floatingPopups) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = `700 ${Math.round(26 * scaleFactor)}px 'Fredoka', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        let lastTime = 0;
+        function loop(ts) {
+            if (!lastTime) lastTime = ts;
+            const dt = Math.min(0.05, (ts - lastTime) / 1000);
+            lastTime = ts;
+
+            if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+            if (gameState === STATE.SPLASH || gameState === STATE.MENU || gameState === STATE.PLAYING) {
+                updateHardRotation(dt);
+            }
+            if (gameState === STATE.PLAYING && flyingKnife) {
+                flyingKnife.y += flyingKnife.vy * dt;
+                checkImpact();
+            }
+            if (crashedKnife) {
+                crashedKnife.x += crashedKnife.vx * dt;
+                crashedKnife.y += crashedKnife.vy * dt;
+                crashedKnife.vy += 1550 * dt;
+                crashedKnife.rot += crashedKnife.vRot * dt;
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 880 * dt;
+                p.rot += p.vRot * dt;
+                p.life -= dt * 1.5;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingPopups.length - 1; i >= 0; i--) {
+                const ft = floatingPopups[i];
+                ft.y -= 72 * dt;
+                ft.life -= dt * 1.1;
+                if (ft.life <= 0) floatingPopups.splice(i, 1);
+            }
+
+            renderScene();
+            requestAnimationFrame(loop);
+        }
+
+        // ==========================================
+        // 9. UI BINDINGS, STAGE DRAWER & FULLSCREEN
+        // ==========================================
+        function updateHud() {
+            const cfg = getStageCfg(currentStageNum);
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('bestScoreDisplay').textContent = bestScore;
+            document.getElementById('coinsDisplay').textContent = coins;
+            document.getElementById('stageBadge').textContent = `STAGE ${cfg.stage}/20`;
+            document.getElementById('fruitLabelBadge').textContent = `${cfg.emoji} ${cfg.fruitName}`;
+            document.getElementById('speedReadout').textContent = `${Math.abs(log.angularVel).toFixed(2)} rad/s`;
+            document.getElementById('clearedCountBadge').textContent = `${claimedStages.length}/20`;
+
+            const multEl = document.getElementById('multBadge');
+            if (scoreMultiplier > 1.0) {
+                multEl.classList.remove('hidden');
+                multEl.textContent = `${scoreMultiplier.toFixed(2)}x`;
+            } else {
+                multEl.classList.add('hidden');
+            }
+        }
+
+        function updateStageDots() {
+            const container = document.getElementById('stageDotsContainer');
+            container.innerHTML = '';
+            for (let s = 1; s <= 20; s++) {
+                const dot = document.createElement('div');
+                const isClaimed = claimedStages.includes(s);
+                const isCurrent = s === currentStageNum;
+                dot.className = `h-2 rounded-full transition-all ${
+                    isCurrent
+                        ? 'bg-amber-400 scale-y-125'
+                        : isClaimed
+                        ? 'bg-emerald-400'
+                        : s <= highestUnlockedStage
+                        ? 'bg-slate-600'
+                        : 'bg-slate-800'
+                }`;
+                container.appendChild(dot);
+            }
+        }
+
+        function startStageSession(stageNum, autoFullscreen = false) {
+            sound.unlock();
+            if (autoFullscreen) enterFullscreen();
+
+            document.getElementById('startOverlay').classList.add('hidden');
+            document.getElementById('stageRewardModal').classList.add('hidden');
+            document.getElementById('stageDrawerModal').classList.add('hidden');
+            document.getElementById('endModal').classList.add('hidden');
+
+            gameState = STATE.PLAYING;
+            initStage(stageNum);
+        }
+
+        function openStageDrawer() {
+            sound.unlock();
+            const grid = document.getElementById('stagesGrid');
+            grid.innerHTML = '';
+
+            STAGE_CONFIGS.forEach((cfg) => {
+                const unlocked = cfg.stage <= highestUnlockedStage;
+                const claimed = claimedStages.includes(cfg.stage);
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.disabled = !unlocked;
+                card.className = `p-2.5 rounded-2xl border text-left transition flex flex-col justify-between ${
+                    !unlocked
+                        ? 'bg-slate-950/60 border-white/5 opacity-45 cursor-not-allowed'
+                        : claimed
+                        ? 'bg-emerald-950/45 border-emerald-400/50 hover:border-emerald-300 cursor-pointer'
+                        : 'bg-slate-800/85 border-amber-400/35 hover:border-amber-300 cursor-pointer'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="arcade-font text-sm font-bold text-amber-300">STG ${cfg.stage}</span>
+                        <span class="text-lg">${unlocked ? cfg.emoji : '🔒'}</span>
+                    </div>
+                    <div class="text-xs font-extrabold text-white truncate mt-0.5">${cfg.fruitName}</div>
+                    <div class="text-[10px] font-bold text-rose-300 mt-0.5">${cfg.baseSpeed.toFixed(1)} rad/s • ${cfg.preKnives}🔪</div>
+                    <div class="text-[10px] font-bold ${claimed ? 'text-emerald-400' : 'text-yellow-300'} mt-1 truncate">
+                        ${claimed ? '✔ Claimed' : `${cfg.reward.badge} +${cfg.reward.coins}`}
+                    </div>
+                `;
+
+                if (unlocked) {
+                    card.addEventListener('click', () => startStageSession(cfg.stage, false));
+                }
+                grid.appendChild(card);
+            });
+
+            document.getElementById('stageDrawerModal').classList.remove('hidden');
+        }
+
+        function enterFullscreen() {
+            const el = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                enterFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (gameState === STATE.SPLASH) return;
+            e.preventDefault();
+            sound.unlock();
+            if (gameState === STATE.PLAYING) {
+                throwKnife();
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (gameState === STATE.SPLASH) return;
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                sound.unlock();
+                if (gameState === STATE.PLAYING) throwKnife();
+            }
+        });
+
+        // 30-Second Entry Splash Controller
+        const SPLASH_DURATION_MS = 30000;
+        const CREATOR_PHOTO_STORAGE_KEY = 'kmHard20_creatorPhotoDataUrl';
+        let splashStartTime = null;
+        let splashTimerId = null;
+
+        function applyCreatorPhoto(dataUrl) {
+            const imgEl = document.getElementById('creatorRealPhoto');
+            const fallbackEl = document.getElementById('creatorPhotoFallback');
+            const clearBtn = document.getElementById('clearCreatorPhotoBtn');
+            if (!imgEl || !fallbackEl) return;
+
+            if (dataUrl) {
+                imgEl.src = dataUrl;
+                imgEl.classList.remove('hidden');
+                fallbackEl.classList.add('hidden');
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else {
+                imgEl.removeAttribute('src');
+                imgEl.classList.add('hidden');
+                fallbackEl.classList.remove('hidden');
+                if (clearBtn) clearBtn.classList.add('hidden');
+            }
+        }
+
+        function initCreatorPhotoSlot() {
+            try {
+                const savedPhoto = localStorage.getItem(CREATOR_PHOTO_STORAGE_KEY);
+                if (savedPhoto) {
+                    applyCreatorPhoto(savedPhoto);
+                } else {
+                    applyCreatorPhoto(null);
+                }
+            } catch (_) {
+                applyCreatorPhoto(null);
+            }
+
+            const inputEl = document.getElementById('creatorPhotoInput');
+            const clearBtn = document.getElementById('clearCreatorPhotoBtn');
+
+            if (inputEl) {
+                inputEl.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const result = typeof reader.result === 'string' ? reader.result : null;
+                        if (!result) return;
+                        applyCreatorPhoto(result);
+                        try {
+                            localStorage.setItem(CREATOR_PHOTO_STORAGE_KEY, result);
+                        } catch (_) {
+                            // Ignore quota errors on large images while keeping current session photo
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    applyCreatorPhoto(null);
+                    if (inputEl) inputEl.value = '';
+                    try {
+                        localStorage.removeItem(CREATOR_PHOTO_STORAGE_KEY);
+                    } catch (_) {}
+                });
+            }
+        }
+
+        function startThirtySecondLoading() {
+            splashStartTime = performance.now();
+            const barEl = document.getElementById('loadingProgressBar');
+            const countEl = document.getElementById('loadingCountdownText');
+            const labelEl = document.getElementById('loadingStatusLabel');
+            const loadingBox = document.getElementById('loadingPhaseBox');
+            const startBox = document.getElementById('postLoadStartBox');
+
+            startBox.classList.add('hidden');
+            loadingBox.classList.remove('hidden');
+
+            function tickLoading() {
+                if (gameState !== STATE.SPLASH) return;
+                const elapsed = performance.now() - splashStartTime;
+                const clamped = Math.min(SPLASH_DURATION_MS, Math.max(0, elapsed));
+                const pct = Math.min(100, (clamped / SPLASH_DURATION_MS) * 100);
+                const remainingSec = Math.max(0, Math.ceil((SPLASH_DURATION_MS - clamped) / 1000));
+
+                barEl.style.width = `${pct.toFixed(2)}%`;
+                countEl.textContent = `${remainingSec}s (${Math.floor(pct)}%)`;
+
+                if (pct < 35) {
+                    labelEl.textContent = 'Sharpening Hard Mode Blades...';
+                } else if (pct < 70) {
+                    labelEl.textContent = 'Preparing 20 Stage Fruits & Grapes...';
+                } else if (pct < 100) {
+                    labelEl.textContent = 'Calibrating Spin Speed & Rewards...';
+                }
+
+                if (clamped >= SPLASH_DURATION_MS) {
+                    barEl.style.width = '100%';
+                    countEl.textContent = '0s (100%)';
+                    labelEl.textContent = 'Ready to Enter Dojo!';
+                    startBox.classList.remove('hidden');
+                    return;
+                }
+
+                splashTimerId = requestAnimationFrame(tickLoading);
+            }
+
+            if (splashTimerId) cancelAnimationFrame(splashTimerId);
+            splashTimerId = requestAnimationFrame(tickLoading);
+        }
+
+        document.getElementById('splashStartGameBtn').addEventListener('click', () => {
+            sound.unlock();
+            sound.playThrow();
+            enterFullscreen();
+            document.getElementById('entrySplashScreen').classList.add('hidden');
+            gameState = STATE.MENU;
+            document.getElementById('startOverlay').classList.remove('hidden');
+            initStage(1);
+        });
+
+        document.getElementById('playHardBtn').addEventListener('click', () => {
+            score = 0;
+            startStageSession(1, true);
+        });
+
+        document.getElementById('nextStageBtn').addEventListener('click', () => {
+            startStageSession(Math.min(20, currentStageNum + 1), false);
+        });
+
+        document.getElementById('retryStageBtn').addEventListener('click', () => {
+            startStageSession(currentStageNum, false);
+        });
+
+        document.getElementById('restartFromStage1Btn').addEventListener('click', () => {
+            score = 0;
+            startStageSession(1, false);
+        });
+
+        document.getElementById('endMenuBtn').addEventListener('click', () => {
+            gameState = STATE.MENU;
+            document.getElementById('endModal').classList.add('hidden');
+            document.getElementById('startOverlay').classList.remove('hidden');
+            initStage(1);
+        });
+
+        document.getElementById('openStageSelectBtn').addEventListener('click', openStageDrawer);
+        document.getElementById('rewardsLogBtn').addEventListener('click', openStageDrawer);
+        document.getElementById('closeStageDrawerBtn').addEventListener('click', () => {
+            document.getElementById('stageDrawerModal').classList.add('hidden');
+        });
+        document.getElementById('closeStageDrawerBottomBtn').addEventListener('click', () => {
+            document.getElementById('stageDrawerModal').classList.add('hidden');
+        });
+
+        document.getElementById('soundBtn').addEventListener('click', () => {
+            sound.unlock();
+            const m = sound.toggleMute();
+            document.getElementById('soundBtn').textContent = m ? '🔇' : '🔊';
+        });
+
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            sound.unlock();
+            toggleFullscreen();
+        });
+
+        document.getElementById('menuFullscreenBtn').addEventListener('click', () => {
+            sound.unlock();
+            toggleFullscreen();
+        });
+
+        window.onload = function () {
+            initCreatorPhotoSlot();
+            document.getElementById('startOverlay').classList.add('hidden');
+            initStage(1);
+            updateHud();
+            startThirtySecondLoading();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
